@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ChevronDown, Clock3, Image, Layers, LayoutGrid, RectangleEllipsis, RefreshCw, Search, ShieldCheck, Shirt, SquarePlay, X } from 'lucide-vue-next'
 import { squareTasks } from './data/squareTasks'
-import { state } from './lib/store'
+import { state, tea } from './lib/store'
 import './task-square.css'
 import MarketplaceCard from './components/MarketplaceCard.vue'
 
@@ -32,6 +32,7 @@ const historySuggestions = computed(() => history.value.filter(item => item.incl
 const filtered = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase()
   const allTasks = [...state.tasks.filter(t => !squareTasks.some(s => s.id === t.id)), ...squareTasks.map(t => ({ ...t, ...state.tasks.find(s => s.id === t.id) }))]
+  allTasks.splice(1,0,tea)
   const list = allTasks.filter(task =>
     (category.value === '全部' || task.category === category.value) &&
     (mode.value === '全部' || task.mode === mode.value) &&

@@ -28,7 +28,7 @@ const tasks=computed(()=>state.tasks.filter(task=>(taskFilter.value==='全部'||
 const pendingExtensions=computed(()=>state.orders.filter(order=>order.extension?.status==='待处理'))
 async function extension(order,agree){
   if(!requireRole(router,'merchant'))return
-  if(await confirm((agree?'同意':'拒绝')+'这份演示延期申请？','处理延期申请')){
+  if(await confirm((agree?'同意':'拒绝')+'这份延期申请？','处理延期申请')){
     order.extension.status=agree?'已同意':'已拒绝'
     if(agree)order.hours+=order.extension.hours
     notify('延期申请状态已更新')
@@ -59,12 +59,12 @@ function openTask(task){
     <div class="dashboard-content-grid">
       <section class="dashboard-panel spend-panel">
         <div class="dashboard-panel-heading"><div><h2>内容支出趋势</h2><p>内容创作与交付的支出概览</p></div><el-radio-group v-model="range" size="small" aria-label="支出趋势周期" @change="hovered=-1"><el-radio-button value="7">近 7 天</el-radio-button><el-radio-button value="30">近 30 天</el-radio-button></el-radio-group></div>
-        <div class="chart-meta"><span><i/>内容支出</span><span>示例走势 · 元</span></div>
+        <div class="chart-meta"><span><i/>内容支出</span><span>走势 · 元</span></div>
         <div class="spend-chart" @mouseleave="hovered=-1">
-          <svg viewBox="0 0 600 192" preserveAspectRatio="none" role="img" :aria-label="range==='30'?'近30天示例支出柱状图':'近7天示例支出柱状图'">
+          <svg viewBox="0 0 600 192" preserveAspectRatio="none" role="img" :aria-label="range==='30'?'近30天支出柱状图':'近7天支出柱状图'">
             <defs><linearGradient id="spend-bar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3661fa"/><stop offset="1" stop-color="#6c8cff"/></linearGradient></defs>
             <g v-for="(label,index) in ['1,200','900','600','300','0']" :key="label"><line x1="40" x2="592" :y1="12+index*38" :y2="12+index*38" stroke="#eff2f7" :stroke-dasharray="index===4?'0':'3 4'"/><text x="0" :y="16+index*38" fill="#8b96a8" font-size="9">{{label}}</text></g>
-            <g v-for="(bar,index) in chartData" :key="bar.label" @mouseenter="hovered=index" @focus="hovered=index" @blur="hovered=-1" tabindex="0" :aria-label="bar.label+'，示例支出'+bar.value+'元'">
+            <g v-for="(bar,index) in chartData" :key="bar.label" @mouseenter="hovered=index" @focus="hovered=index" @blur="hovered=-1" tabindex="0" :aria-label="bar.label+'，支出'+bar.value+'元'">
               <rect :x="44+index*(540/chartData.length)" y="8" :width="540/chartData.length" height="158" fill="transparent"/>
               <rect :x="44+index*(540/chartData.length)+(540/chartData.length-23)/2" :y="164-bar.value/1200*152" width="23" :height="bar.value/1200*152" rx="3" :fill="hovered===index?'#1645ed':'url(#spend-bar)'"/>
               <text :x="44+index*(540/chartData.length)+270/chartData.length" y="187" text-anchor="middle" fill="#969faf" font-size="8">{{bar.label}}</text>

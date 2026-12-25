@@ -26,7 +26,7 @@ defineEmits(['navigate', 'open-modal'])
             <el-dropdown-item command="/creator/wallet">我的钱包</el-dropdown-item>
             <el-dropdown-item command="/messages">消息中心</el-dropdown-item>
             <el-dropdown-item command="/verification">认证中心</el-dropdown-item>
-            <el-dropdown-item divided @click="state.session.loggedIn=false;$emit('navigate','/')">退出演示身份</el-dropdown-item>
+            <el-dropdown-item divided @click="state.session.loggedIn=false;$emit('navigate','/')">退出登录</el-dropdown-item>
           </el-dropdown-menu></template>
         </el-dropdown>
       </template>

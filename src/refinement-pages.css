@@ -64,7 +64,7 @@
 .refined-page.app-ui .status-badge{font-size:10px;font-weight:400;padding:4px 7px;border-radius:4px;line-height:1.5;gap:5px;background:#eff4ff;color:#607bb9}
 .refined-page.app-ui .status-badge:before{content:'';width:3px;height:3px;border-radius:50%;background:currentColor}
 .refined-page.app-ui .status-badge[data-status='待验收'],.refined-page.app-ui .status-badge[data-status='审核中'],.refined-page.app-ui .status-badge[data-status='待支付']{background:#fff6e9;color:#937449}
-.refined-page.app-ui .status-badge[data-status='已完成'],.refined-page.app-ui .status-badge[data-status='已中标'],.refined-page.app-ui .status-badge[data-status='演示已认证']{background:#eef8f2;color:#5e816d}
+.refined-page.app-ui .status-badge[data-status='已完成'],.refined-page.app-ui .status-badge[data-status='已中标'],.refined-page.app-ui .status-badge[data-status='已认证']{background:#eef8f2;color:#5e816d}
 .refined-page.app-ui .status-badge[data-status='纠纷中'],.refined-page.app-ui .status-badge[data-status='已驳回']{background:#fff1ef;color:#9e6e6a}
 .refined-page.app-ui .status-badge[data-status='未认证'],.refined-page.app-ui .status-badge[data-status='草稿'],.refined-page.app-ui .status-badge[data-status='已退款']{background:#f3f5f8;color:#727a87}
 .refined-page.app-ui .info-note{font-size:11px;line-height:1.9;padding:12px 14px;border:1px solid #edf1f7;background:#f7f9fd;color:#6f7c8e;border-radius:6px}

@@ -30,6 +30,6 @@ function openTask(task){router.push(`/tasks/${task.id}`)}
     <SiteHeader :active-page="route.meta.nav" @navigate="go" @open-modal="action"/>
     <WorkspaceShell v-if="route.meta.shell" :kind="route.meta.shell"><RouterView :key="route.path" :class="refinementClass" /></WorkspaceShell>
     <RouterView v-else :key="route.path" :class="refinementClass" @open-task="openTask" />
-    <footer v-if="!['/','/tasks'].includes(route.path)" class="demo-footer">来单啦 · 体验环境 <span>页面数据仅用于演示，不产生真实交易。</span><strong v-if="persistence.failed">浏览器存储不可用，本次更改无法保存。</strong></footer>
+    <footer v-if="persistence.failed" class="demo-footer"><strong v-if="persistence.failed">浏览器存储不可用，本次更改无法保存。</strong></footer>
   </el-config-provider>
 </template>

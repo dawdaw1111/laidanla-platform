@@ -23,7 +23,7 @@ const participation=computed(()=>props.task.mode==='比稿'?(props.task.bids||0)
 .market-task-card{min-width:0;border:1px solid #e5e9f0;border-radius:10px;background:#fff;padding:0;overflow:hidden;transition:border-color .18s,box-shadow .18s;box-shadow:0 3px 8px #253e6d02}
 .market-task-card:hover{border-color:#c5d2ee;box-shadow:0 7px 20px #243c7007}
 .market-card-photo{width:100%;height:174px;display:block;overflow:hidden;position:relative;background:#eff2f6;border:0;border-radius:0;text-align:left}
-.market-card-photo>img{width:100%;height:100%;display:block;object-fit:cover;object-position:left;transition:transform .35s}
+.market-card-photo>img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transition:transform .35s}
 .market-task-card:hover .market-card-photo>img{transform:scale(1.025)}
 .market-photo-link{position:absolute;right:12px;top:12px;background:#ffffffdf;width:27px;height:27px;display:grid;place-items:center;border:1px solid #ffffff9c;border-radius:50%;color:#78869c;opacity:0;transition:opacity .18s}
 .market-task-card:hover .market-photo-link,.market-task-card:focus-within .market-photo-link{opacity:1}

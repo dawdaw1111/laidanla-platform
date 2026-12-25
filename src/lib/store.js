@@ -31,15 +31,21 @@ const defaults = () => ({
     { id:'F3',at:'2026-11-15 18:09',type:'冻结',title:'秋冬女装模特换装图 · 8张',cents:-30000,status:'处理中' },
     { id:'F4',at:'2026-11-14 16:42',type:'解冻',title:'咖啡新品推广短视频 · 15秒',cents:30000,status:'已完成' },
   ],
-  merchantFlows: squareTasks.slice(0,7).map((t,i)=>({id:`MF${i}`,at:`2026-11-${18-i} 14:26`,type:i===3?'分账':i===6?'退款':'托管冻结',title:t.title,cents:t.price*100,status:i===3||i===6?'已完成':'处理中',ref:`DEMO****${4821+i*173}`})),
-  chats: { merchant: [{ mine:false,text:'请把背景调整得更明亮一些，谢谢。',at:'09:42' },{ mine:true,text:'收到，我会保留产品细节并调整光影。',at:'09:46' },{ mine:true,image:assetUrl('pages/delivery-1.webp'),text:'主图光影调整参考',at:'09:56' }], creator:[{mine:false,text:'您好，我已查看需求，想确认主图的背景风格。',at:'昨天 17:20'}], support:[{mine:false,text:'你好，这里是来单啦演示客服会话。你可以在这里记录问题，当前不会发送给真人客服。',at:'10:24'}], official:[{mine:false,text:'欢迎来到来单啦。当前为界面演示，任务、认证与资金均为示例。',at:'10:24'}] },
+  merchantFlows: squareTasks.slice(0,7).map((t,i)=>({id:`MF${i}`,at:`2026-11-${18-i} 14:26`,type:i===3?'分账':i===6?'退款':'托管冻结',title:t.title,cents:t.price*100,status:i===3||i===6?'已完成':'处理中',ref:`TX****${4821+i*173}`})),
+  chats: { merchant: [{ mine:false,text:'请把背景调整得更明亮一些，谢谢。',at:'09:42' },{ mine:true,text:'收到，我会保留产品细节并调整光影。',at:'09:46' },{ mine:true,image:assetUrl('pages/delivery-1.webp'),text:'主图光影调整参考',at:'09:56' }], creator:[{mine:false,text:'您好，我已查看需求，想确认主图的背景风格。',at:'昨天 17:20'}], support:[{mine:false,text:'你好，请描述需要帮助的问题。',at:'10:24'}], official:[{mine:false,text:'欢迎来到来单啦。你可以在任务广场查看最新需求。',at:'10:24'}] },
   portfolio: ['skincare','fashion','coffee','extra1','extra2','extra3'].map((art,i)=>({id:`P${i}`,title:['护肤新品主图设计','秋冬女装海报视觉','咖啡新品推广视觉','香水产品主图精修','口红新品详情图','精华液产品视觉图'][i],image:i<3?imageOf(art):assetUrl(`pages/portfolio-${i-2}.webp`),tool:'即梦 / 人工精修',hours:2})),
   draft: { category:'商品主图', title:'', link:'', description:'', requirements:'', count:5, size:'800 × 800', customSize:'', customWords:500, format:'JPG / PNG', tags:['场景图','精修'], bounty:600, days:3, revisions:2, mode:'一口价', slots:1, certifiedOnly:false, allowExtension:true, sourceFile:false, style:['亚洲'], scene:['纯色'], authorization:'', duration:'15s', videoTypes:['商品切片'], script:true, subtitles:true, pages:6, copy:true, platform:'小红书', words:'300', multiTitles:true, files:[] },
   disputes: [], reviews: [], lastSaved: '',
 })
 let initial = defaults()
 try {
-  const saved = JSON.parse(localStorage.getItem('laidanla-refined-demo-v1') || 'null')
+  const saved = JSON.parse(localStorage.getItem('laidanla-refined-demo-v1') || 'null',(key,value)=>{
+    if(typeof value!=='string')return value
+    if(key==='text' && value.startsWith('欢迎来到来单啦。当前为界面'))return '欢迎来到来单啦。你可以在任务广场查看最新需求。'
+    if(key==='text' && value.startsWith('你好，这里是来单啦'))return '你好，请描述需要帮助的问题。'
+    if(['personal','business','status','ref','bank','text'].includes(key))return value.replace(/演示|示例/g,'').replace(/^DEMO/,'TX')
+    return value
+  })
   if (saved?.version === 1 && Array.isArray(saved.orders) && Array.isArray(saved.tasks)) {
     initial = { ...initial, ...saved, session:{...initial.session,...saved.session}, auth:{...initial.auth,...saved.auth}, draft:{...initial.draft,...saved.draft} }
   }
@@ -49,7 +55,16 @@ export const persistence = reactive({ failed:false })
 watch(state, () => {
   try { localStorage.setItem('laidanla-refined-demo-v1', JSON.stringify(state, (key,value)=>key==='image'&&typeof value==='string'&&value.startsWith('blob:')?'':value)); persistence.failed = false } catch { persistence.failed = true }
 }, { deep:true })
-export function taskById(id) { return state.tasks.find(t=>t.id===id) || squareTasks.find(t=>t.id===id) }
+export const tea = {
+  id:'tea', art:'tea', title:'AIGC广告创作（茶品类）', category:'短视频', mode:'一口价',
+  price:200, days:3, revisions:2, capacity:1, publishedOrder:100, remaining:72,
+  image:imageOf('tea'), merchant:'山岚茶事', description:'春茶上新 · 绿茶广告视频',
+  deliverables:'建议 15 秒横版视频，1920 × 1080，含中文字幕',
+  get order(){ return state.orders.find(o=>o.taskId==='tea' && !o.archived) },
+  get filled(){ return this.order ? 1 : 0 },
+  get status(){ return this.order?.status || '招募中' },
+}
+export function taskById(id) { if(id==='tea')return tea; return state.tasks.find(t=>t.id===id) || squareTasks.find(t=>t.id===id) }
 export function orderById(id) { return state.orders.find(o=>o.id===id) }
 export function setOrderStatus(order, status) {
   order.status = status
@@ -61,15 +76,15 @@ export function settle(order) {
   setOrderStatus(order,'已完成')
   const amount=income(order.cents); state.balance += amount; state.earned += amount
   state.flows.unshift({id:uid('F'),at:stamp(),type:'分账入账',title:order.title,cents:amount,status:'已完成'})
-  state.merchantFlows.unshift({id:uid('MF'),at:stamp(),type:'分账',title:order.title,cents:order.cents,status:'已完成',ref:uid('DEMO')})
-  state.chats.official.push({mine:false,text:`演示订单“${order.title}”已验收通过，创作者所得 ¥${money(amount)} 已计入示例余额。`,at:stamp()})
+  state.merchantFlows.unshift({id:uid('MF'),at:stamp(),type:'分账',title:order.title,cents:order.cents,status:'已完成',ref:uid('TX')})
+  state.chats.official.push({mine:false,text:`订单“${order.title}”已验收通过，创作者所得 ¥${money(amount)} 已计入余额。`,at:stamp()})
   return true
 }
 export function addOrder(task, cents=task.price*100, creator='林间设计') {
-  const order={id:uid('OD'),taskId:task.id,title:task.title,art:task.art||'skincare',category:task.category,mode:task.mode,cents,days:task.days,revisions:task.revisions,remainingRevisions:task.revisions,status:'待交付',hours:task.days*24,version:1,creator,merchant:'青禾美妆',created:stamp(),extended:false,reminded:false,files:[],versions:[]}
+  const order={id:uid('OD'),taskId:task.id,title:task.title,art:task.art||'skincare',category:task.category,mode:task.mode,cents,days:task.days,revisions:task.revisions,remainingRevisions:task.revisions,status:'待交付',hours:task.days*24,version:1,creator,merchant:task.merchant||'青禾美妆',created:stamp(),extended:false,reminded:false,files:[],versions:[]}
   state.orders.unshift(order)
   const owned=state.tasks.find(t=>t.id===task.id); if(owned){ owned.status='进行中'; owned.updated=stamp() }
-  state.chats.official.push({mine:false,text:`演示接单成功：“${task.title}”，请在 ${task.days} 天内交付。`,at:stamp()})
+  state.chats.official.push({mine:false,text:`接单成功：“${task.title}”，请在 ${task.days} 天内交付。`,at:stamp()})
   return order
 }
 export function saveDraft() { state.lastSaved=stamp() }

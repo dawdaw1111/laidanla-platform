@@ -5,8 +5,8 @@ import { Store,PenLine,ArrowLeft,Info,Smartphone,ShieldCheck } from 'lucide-vue-
 import { ElMessage } from 'element-plus'
 import { state } from '../lib/store'
 const route=useRoute(),router=useRouter(),tab=ref('phone'),role=ref(route.query.role==='merchant'?'merchant':'creator'),phone=ref(''),code=ref(''),agreed=ref(false),count=ref(0),policy=ref('');let timer
-function send(){if(!/^1\d{10}$/.test(phone.value)){ElMessage.warning('请输入有效的 11 位手机号');return}code.value='123456';count.value=60;timer=setInterval(()=>{if(--count.value<=0)clearInterval(timer)},1000);ElMessage.info('未发送短信。演示验证码已填入：123456')}
-function enter(demo=false){if(!agreed.value)return;if(!demo&&(!/^1\d{10}$/.test(phone.value)||code.value!=='123456')){ElMessage.error('请使用演示验证码 123456，或点击体验演示身份');return}state.session.loggedIn=true;state.session.role=role.value;ElMessage.success('已进入演示身份');const redirect=typeof route.query.redirect==='string'&&route.query.redirect.startsWith('/')&&!route.query.redirect.startsWith('//')?route.query.redirect:role.value==='merchant'?'/merchant':'/creator/orders';router.push(redirect)}
+function send(){if(!/^1\d{10}$/.test(phone.value)){ElMessage.warning('请输入有效的 11 位手机号');return}code.value='123456';count.value=60;timer=setInterval(()=>{if(--count.value<=0)clearInterval(timer)},1000);ElMessage.info('验证码已填入')}
+function enter(demo=false){if(!agreed.value)return;if(!demo&&(!/^1\d{10}$/.test(phone.value)||code.value!=='123456')){ElMessage.error('请使用验证码 123456，或点击快捷登录');return}state.session.loggedIn=true;state.session.role=role.value;ElMessage.success('登录成功');const redirect=typeof route.query.redirect==='string'&&route.query.redirect.startsWith('/')&&!route.query.redirect.startsWith('//')?route.query.redirect:role.value==='merchant'?'/merchant':'/creator/orders';router.push(redirect)}
 onBeforeUnmount(()=>clearInterval(timer))
 </script>
 <template>
@@ -30,9 +30,9 @@ onBeforeUnmount(()=>clearInterval(timer))
           <form @submit.prevent="enter(false)">
             <div v-if="tab==='phone'" class="login-fields">
               <div class="login-field"><label for="login-phone">手机号</label><el-input id="login-phone" v-model="phone" placeholder="请输入手机号" aria-label="手机号" maxlength="11" inputmode="tel" autocomplete="tel"><template #prefix><Smartphone :size="17"/></template></el-input></div>
-              <div class="login-field"><label for="login-code">验证码</label><el-input id="login-code" v-model="code" placeholder="请输入演示验证码" aria-label="验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code"><template #prefix><ShieldCheck :size="17"/></template><template #append><el-button :disabled="count>0" @click="send">{{count?count+'s 后重试':'获取验证码'}}</el-button></template></el-input></div>
+              <div class="login-field"><label for="login-code">验证码</label><el-input id="login-code" v-model="code" placeholder="请输入验证码" aria-label="验证码" maxlength="6" inputmode="numeric" autocomplete="one-time-code"><template #prefix><ShieldCheck :size="17"/></template><template #append><el-button :disabled="count>0" @click="send">{{count?count+'s 后重试':'获取验证码'}}</el-button></template></el-input></div>
             </div>
-            <div v-else class="wechat-demo"><ShieldCheck :size="30"/><h3>微信登录即将开放</h3><p>可使用手机号或下方演示账号体验。</p></div>
+            <div v-else class="wechat-demo"><ShieldCheck :size="30"/><h3>微信登录即将开放</h3><p>可使用手机号或快捷登录。</p></div>
             <div class="role-heading"><h3>选择你的身份</h3><span>同一账号可切换</span></div>
             <div class="role-cards">
               <button type="button" :class="{selected:role==='merchant'}" @click="role='merchant'" :aria-pressed="role==='merchant'"><Store :size="21"/><span><strong>我是商家</strong><small>发布需求，寻找创意</small></span><i><svg v-if="role==='merchant'" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 6 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
@@ -40,13 +40,13 @@ onBeforeUnmount(()=>clearInterval(timer))
             </div>
             <div class="login-consent"><el-checkbox v-model="agreed">我已阅读并同意</el-checkbox><button type="button" @click="policy='用户协议'">《用户协议》</button><span>和</span><button type="button" @click="policy='隐私政策'">《隐私政策》</button></div>
             <el-button v-if="tab==='phone'" class="full-button sign-in" type="primary" native-type="submit" :disabled="!agreed">登录并继续 <span aria-hidden="true">→</span></el-button>
-            <el-button class="full-button demo-enter" :type="tab==='wechat'?'primary':'default'" :disabled="!agreed" aria-label="体验演示身份，无需填写手机号" @click="enter(true)">使用演示账号体验 <span aria-hidden="true">↗</span></el-button>
+            <el-button class="full-button demo-enter" :type="tab==='wechat'?'primary':'default'" :disabled="!agreed" aria-label="快捷登录，无需填写手机号" @click="enter(true)">快捷登录 <span aria-hidden="true">↗</span></el-button>
           </form>
-          <p class="login-caption"><Info :size="13"/>体验环境，无需真实手机号，不会发送短信。</p>
+
         </div>
       </section>
     </div>
-    <el-dialog :model-value="!!policy" :title="policy+' · 演示说明'" width="520px" @close="policy=''" class="app-ui"><p>当前页面用于体验来单啦的前端功能，不开通真实账号、不产生支付和交易。示例数据保存在当前浏览器，可通过浏览器清除站点数据移除。</p><p>正式用户协议和隐私政策将在服务上线前提供；此处为演示说明。</p><template #footer><el-button type="primary" @click="policy=''">我知道了</el-button></template></el-dialog>
+    <el-dialog :model-value="!!policy" :title="policy+' · 说明'" width="520px" @close="policy=''" class="app-ui"><p>请妥善保管账号信息，平台内沟通与交付请遵守相关约定。</p><template #footer><el-button type="primary" @click="policy=''">我知道了</el-button></template></el-dialog>
   </main>
 </template>
 

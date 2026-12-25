@@ -20,7 +20,7 @@ const seededOrders = [
   ['OD20261118003', 1, '待交付', 8], ['OD20261118004', 3, '已完成', 0],
 ].map(([id, index, status, hours], i) => ({ id, taskId: squareTasks[index].id, title: squareTasks[index].title, art: squareTasks[index].art, category: squareTasks[index].category, mode: squareTasks[index].mode, cents: squareTasks[index].price * 100, days: 3, revisions: 2, remainingRevisions: i === 0 ? 1 : 2, status, hours, version: i === 0 ? 2 : 1, creator: '林间设计', merchant: '青禾美妆', created: '2026-11-18 10:24', extended: false, reminded: false, files: [], versions: i === 0 ? [{ version: 1, note: '首版作品已提交', result: '已驳回', reason: '背景偏暗，请提高明度，保留产品细节。', at: '2026-11-17 18:05', files: [] }] : [] }))
 const defaults = () => ({
-  version: 1, session: { loggedIn: false, role: 'creator', nickname: '林间设计', bio: '电商视觉与 AIGC 内容创作者' },
+  version: 1, teaOrdersReset: true, session: { loggedIn: false, role: 'creator', nickname: '林间设计', bio: '电商视觉与 AIGC 内容创作者' },
   auth: { personal: '未认证', business: '未认证' }, bankBound: false,
   orders: seededOrders,
   tasks: squareTasks.slice(0, 12).map((task, i) => ({ ...task, cents: task.price * 100, status: ['进行中','进行中','待验收','已完成','招募中','纠纷中','已退款','招募中','待支付','审核中','草稿','招募中'][i], updated: `2026-11-${String(18 - i).padStart(2, '0')} 14:28` })),
@@ -47,6 +47,16 @@ try {
     return value
   })
   if (saved?.version === 1 && Array.isArray(saved.orders) && Array.isArray(saved.tasks)) {
+    // Retire pre-release tea orders once, without changing the marketplace task.
+    if (!saved.teaOrdersReset) {
+      const previous = saved.orders.filter(order => order.taskId === 'tea')
+      if (previous.length) saved.retiredTeaOrders = previous
+      saved.orders = saved.orders.filter(order => order.taskId !== 'tea')
+      saved.teaOrdersReset = true
+      try {
+        localStorage.setItem('laidanla-refined-demo-v1', JSON.stringify(saved))
+      } catch { /* Preserve the loaded orders even if persistence is unavailable. */ }
+    }
     initial = { ...initial, ...saved, session:{...initial.session,...saved.session}, auth:{...initial.auth,...saved.auth}, draft:{...initial.draft,...saved.draft} }
   }
 } catch { /* A clean demo also works when storage is unavailable. */ }

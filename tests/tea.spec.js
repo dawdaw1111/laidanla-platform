@@ -42,3 +42,36 @@ test('茶广告：找单、接单、制作、提交、刷新回放、再次接�
  await button('确认').click()
  await expect(page.locator('.market-task-card').first()).toContainText('待接单')
 })
+
+test('清理旧茶订单，保留其他订单和新接单，支持单笔删除',async({page})=>{
+ const route=path=>process.env.PAGES_TEST==='1'?'./#'+path:path
+ const button=name=>page.getByRole('button',{name,exact:true})
+ await page.goto(route('/tasks/tea'))
+ await button('立即接单').click()
+ await button('确认').click()
+ await expect(page.locator('.studio')).toBeVisible()
+ await page.evaluate(()=>{
+  const key='laidanla-refined-demo-v1'
+  const data=JSON.parse(localStorage.getItem(key))
+  delete data.teaOrdersReset
+  localStorage.setItem(key,JSON.stringify(data))
+ })
+ await page.reload()
+ await page.goto(route('/creator/orders'))
+ await expect(page.locator('.order-row')).toHaveCount(4)
+ await expect(page.getByText(/AIGC广告创作/)).toHaveCount(0)
+ await page.goto(route('/tasks/tea'))
+ await button('立即接单').click()
+ await button('确认').click()
+ await expect(page.locator('.studio')).toBeVisible()
+ await page.reload()
+ await expect(page.locator('.studio')).toBeVisible()
+ await page.goto(route('/creator/orders'))
+ await button('删除订单').click()
+ await button('确认').click()
+ await expect(page.locator('.order-row')).toHaveCount(4)
+ await page.reload()
+ await expect(page.locator('.order-row')).toHaveCount(4)
+ await page.goto(route('/tasks/tea'))
+ await expect(button('立即接单')).toBeVisible()
+})
